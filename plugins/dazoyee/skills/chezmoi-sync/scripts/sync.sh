@@ -15,6 +15,7 @@ declare -a PAIRS=(
   "rules/security.md:rules/security.md"
   "scripts/sync-plans.sh:scripts/sync-plans.sh"
   "hooks/codex-fallback-detect.mjs:hooks/executable_codex-fallback-detect.mjs"
+  "hooks/japanese-guard.mjs:hooks/executable_japanese-guard.mjs"
 )
 
 changed=0

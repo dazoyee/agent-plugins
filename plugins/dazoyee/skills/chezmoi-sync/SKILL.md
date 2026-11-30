@@ -21,6 +21,7 @@ description: "~/.claude のコア設定（CLAUDE.md・settings.json・rules・sc
 | `rules/security.md` | `rules/security.md` |
 | `scripts/sync-plans.sh` | `scripts/sync-plans.sh` |
 | `hooks/codex-fallback-detect.mjs` | `hooks/executable_codex-fallback-detect.mjs` |
+| `hooks/japanese-guard.mjs` | `hooks/executable_japanese-guard.mjs` |
 
 スキル・アーカイブ・セッションデータ等は対象外（chezmoi側では管理しない）。
 
