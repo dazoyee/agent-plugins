@@ -14,6 +14,7 @@
 | commit | ○ | ○ |
 | repo-docs | ○ | ○ |
 | one-slide | ○ | ○ |
+| app-launch | ○ | ○ |
 | task-orchestrator | ○ | ○（変換役） |
 | browser-drive | ○ | ○ |
 | playwright-cli | ○ | ○ |
