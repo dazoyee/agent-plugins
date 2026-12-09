@@ -10,7 +10,7 @@
 |---|---|---|
 | ask-question | ○ | ○（変換役） |
 | asis-tobe | ○ | ○（変換役） |
-| defacto-standard | ○ | ○（変換役） |
+| defacto-standard | ○ | ○ |
 | commit | ○ | ○ |
 | repo-docs | ○ | ○ |
 | one-slide | ○ | ○ |
