@@ -22,7 +22,6 @@
 | chezmoi-sync | ○ | ○（変換役） |
 | devil-advocate | ○ | × |
 | skill-stats | ○ | × |
-| skill-design-review | ○ | × |
 
 「○（変換役）」のスキルは、Claude Code 専用のツールを Codex のツールに読み替えて動く。
 
