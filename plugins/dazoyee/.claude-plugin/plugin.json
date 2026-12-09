@@ -1,6 +1,6 @@
 {
   "name": "dazoyee",
-  "description": "dazoyee の個人スキル集。認識合わせ（ask-question）、変更前後の比較提示（asis-tobe）、デファクトスタンダードの調査提案（defacto-standard）、コミット（commit）、リポジトリ文書の整備（repo-docs）、1枚スライドの作成（one-slide）、簡易スキルの作成（mini-skill-creator）、アプリの起動とブラウザ表示（app-launch）、並列オーケストレーション（task-orchestrator）、実ブラウザ操作（browser-drive・playwright-cli）、chezmoi 同期（chezmoi-sync）、決定の反証レビュー（devil-advocate）、スキルの使用統計（skill-stats）",
+  "description": "dazoyee の個人スキル集。認識合わせ（ask-question）、変更前後の比較提示（asis-tobe）、デファクトスタンダードの調査提案（defacto-standard）、コミット（commit）、リポジトリ文書の整備（repo-docs）、1枚スライドの作成（one-slide）、簡易スキルの作成（mini-skill-creator）、アプリの起動とブラウザ表示（app-launch）、並列オーケストレーション（task-orchestrator）、実ブラウザ操作（browser-drive・playwright-cli）、chezmoi 同期（chezmoi-sync）、決定の反証レビュー（devil-advocate）、スキルの使用統計（skill-stats）、初学者向けの説明（eli-new）、初学者向けの図解 HTML（eli-new-html）、issue の確認からクローズまで（issue-resolve）、デプロイと動作確認（deploy-verify）、受け入れ試験と HTML 報告（uat-report）",
   "author": {
     "name": "dazoyee"
   }

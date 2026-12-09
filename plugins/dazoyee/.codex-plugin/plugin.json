@@ -1,6 +1,6 @@
 {
   "name": "dazoyee",
-  "description": "dazoyee の個人スキル集（Codex 向け）。認識合わせ（ask-question）、変更前後の比較提示（asis-tobe）、デファクトスタンダードの調査提案（defacto-standard）、コミット（commit）、リポジトリ文書の整備（repo-docs）、1枚スライドの作成（one-slide）、簡易スキルの作成（mini-skill-creator）、アプリの起動とブラウザ表示（app-launch）、並列オーケストレーション（task-orchestrator）、実ブラウザ操作（browser-drive・playwright-cli）、chezmoi 同期（chezmoi-sync）",
+  "description": "dazoyee の個人スキル集（Codex 向け）。認識合わせ（ask-question）、変更前後の比較提示（asis-tobe）、デファクトスタンダードの調査提案（defacto-standard）、コミット（commit）、リポジトリ文書の整備（repo-docs）、1枚スライドの作成（one-slide）、簡易スキルの作成（mini-skill-creator）、アプリの起動とブラウザ表示（app-launch）、並列オーケストレーション（task-orchestrator）、実ブラウザ操作（browser-drive・playwright-cli）、chezmoi 同期（chezmoi-sync）、初学者向けの説明（eli-new）、初学者向けの図解 HTML（eli-new-html）、issue の確認からクローズまで（issue-resolve）、デプロイと動作確認（deploy-verify）、受け入れ試験と HTML 報告（uat-report）",
   "author": {
     "name": "dazoyee"
   },
@@ -12,6 +12,11 @@
     "./skills/mini-skill-creator",
     "./skills/app-launch",
     "./skills/browser-drive",
+    "./skills/eli-new",
+    "./skills/eli-new-html",
+    "./skills/issue-resolve",
+    "./skills/deploy-verify",
+    "./skills/uat-report",
     "./skills/playwright-cli",
     "./codex-skills/ask-question",
     "./codex-skills/asis-tobe",
