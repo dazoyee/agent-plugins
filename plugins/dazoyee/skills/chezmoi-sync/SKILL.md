@@ -36,7 +36,7 @@ Claude の設定同期はモデル・表示・言語・選択された環境変�
 `dot_codex/modify_private_config.toml` は適用先の設定にこれらの項目をマージする。
 `~/.codex/AGENTS.md` が存在する場合は `dot_codex/AGENTS.md` に同期する。
 認証情報、MCP、プロジェクト、プラグイン、端末固有の設定やセッションデータは同期しない。
-適用時は TOML が再出力されるため、コメントと書式は保持されない。
+適用時は既存のコメントと書式を保持し、共有項目だけを更新する。安全に更新できない形式はエラーとして扱う。
 
 Codex の同期を依頼されたときは上記を実行し、`git -C "$(chezmoi source-path)" diff -- .chezmoidata/codex.toml dot_codex` と未追跡ファイルを確認する。Claude 側の同期は別途依頼された場合のみ行う。Codex の同期だけなら、以下の Claude 用手順は実行しない。
 

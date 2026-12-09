@@ -1,5 +1,40 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- $config := dict -}}
-{{- if .chezmoi.stdin -}}{{- $config = fromToml .chezmoi.stdin -}}{{- end -}}
-{{- range $key, $value := .codex_shared -}}{{- $_ := set $config $key $value -}}{{- end -}}
-{{ toToml $config }}
+{{- $output := .chezmoi.stdin -}}
+{{- $original := dict -}}
+{{- if $output -}}{{- $original = fromToml $output -}}{{- end -}}
+{{- $expected := deepCopy $original -}}
+{{- $newline := "\n" -}}
+{{- if contains "\r\n" $output -}}{{- $newline = "\r\n" -}}{{- end -}}
+{{- range $key, $value := .codex_shared -}}
+  {{- if not (has $key (list "model" "model_reasoning_effort" "approvals_reviewer" "sandbox" "ask_for_approval" "service_tier")) -}}
+    {{- fail (printf "Unsupported shared Codex setting: %s" $key) -}}
+  {{- end -}}
+  {{- if not (kindIs "string" $value) -}}{{- fail (printf "Codex setting must be a string: %s" $key) -}}{{- end -}}
+  {{- if not (hasKey $original $key) -}}
+    {{- $output = printf "%s = %s%s%s" $key (toJson $value) $newline $output -}}
+  {{- else if not (deepEqual (index $original $key) $value) -}}
+    {{- $name := printf "(%s|\"%s\"|'%s')" $key $key $key -}}
+    {{- $prefixPattern := printf "^[ \\t]*%s[ \\t]*=[ \\t]*" $name -}}
+    {{- $linePattern := printf "(?m)^[ \\t]*%s[ \\t]*=[ \\t]*(\"([^\"\\\\\\r\\n]|\\\\.)*\"|'[^'\\r\\n]*')[ \\t]*(#.*)?\\r?$" $name -}}
+    {{- $line := regexFind $linePattern $output -}}
+    {{- if not $line -}}{{- fail (printf "Cannot safely update Codex setting: %s" $key) -}}{{- end -}}
+    {{- $prefix := regexFind $prefixPattern $line -}}
+    {{- $remaining := trimPrefix $prefix $line -}}
+    {{- $literal := regexFind "^(\"([^\"\\\\\\r\\n]|\\\\.)*\"|'[^'\\r\\n]*')" $remaining -}}
+    {{- if not $literal -}}{{- fail (printf "Cannot safely parse Codex setting: %s" $key) -}}{{- end -}}
+    {{- $suffix := trimPrefix $literal $remaining -}}
+    {{- $replacement := toJson $value -}}
+    {{- if and (hasPrefix "'" $literal) (regexMatch "^[^'\\x00-\\x1f\\x7f]*$" $value) -}}
+      {{- $replacement = printf "'%s'" $value -}}
+    {{- end -}}
+    {{- $parts := regexSplit $linePattern $output 2 -}}
+    {{- $output = printf "%s%s%s%s%s" (index $parts 0) $prefix $replacement $suffix (index $parts 1) -}}
+  {{- end -}}
+  {{- $_ := set $expected $key $value -}}
+{{- end -}}
+{{- if ne $output .chezmoi.stdin -}}
+  {{- $result := dict -}}
+  {{- if $output -}}{{- $result = fromToml $output -}}{{- end -}}
+  {{- if not (deepEqual $result $expected) -}}{{- fail "Cannot safely update Codex configuration without affecting other settings" -}}{{- end -}}
+{{- end -}}
+{{- $output -}}
