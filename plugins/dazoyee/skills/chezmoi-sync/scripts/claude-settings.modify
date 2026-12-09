@@ -1,0 +1,21 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $shared := fromJson (include ".chezmoitemplates/claude-settings.json") -}}
+{{- $local := dict -}}
+{{- if .chezmoi.stdin -}}{{- $local = fromJson .chezmoi.stdin -}}{{- end -}}
+{{- $localPlugins := deepCopy (get $local "enabledPlugins" | default dict) -}}
+{{- $config := mergeOverwrite $local $shared -}}
+{{- $env := get $config "env" | default dict -}}
+{{- $_ := unset $env "CLAUDE_CODE_SUBAGENT_MODEL_FORCE" -}}
+{{- $_ := set $config "env" $env -}}
+{{- $plugins := get $config "enabledPlugins" | default dict -}}
+{{- $_ := unset $plugins "prism4dev-mac@prism4dev" -}}
+{{- $_ := unset $plugins "prism4dev-win@prism4dev" -}}
+{{- $prism := "" -}}
+{{- if eq .chezmoi.os "darwin" -}}{{- $prism = "prism4dev-mac@prism4dev" -}}{{- end -}}
+{{- if eq .chezmoi.os "windows" -}}{{- $prism = "prism4dev-win@prism4dev" -}}{{- end -}}
+{{- if $prism -}}
+  {{- if hasKey $localPlugins $prism -}}{{- $_ := set $plugins $prism (index $localPlugins $prism) -}}
+  {{- else -}}{{- $_ := set $plugins $prism true -}}{{- end -}}
+{{- end -}}
+{{- $_ := set $config "enabledPlugins" $plugins -}}
+{{ toPrettyJson $config }}

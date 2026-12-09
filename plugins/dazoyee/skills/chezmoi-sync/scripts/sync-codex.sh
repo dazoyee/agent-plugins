@@ -17,4 +17,8 @@ test -s "$data_tmp"
 chmod 644 "$data_tmp"
 mv "$data_tmp" "$source_dir/.chezmoidata/codex.toml"
 cp "$script_dir/codex-config.modify" "$source_dir/dot_codex/modify_private_config.toml"
+agents_file="${CODEX_HOME:-$HOME/.codex}/AGENTS.md"
+if [ -f "$agents_file" ]; then
+  cp "$agents_file" "$source_dir/dot_codex/AGENTS.md"
+fi
 echo "Codex の共通設定を chezmoi source に反映しました。差分を確認してください。"

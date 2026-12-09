@@ -4,14 +4,25 @@
 set -euo pipefail
 
 SRC="$HOME/.claude"
-DST="$HOME/.local/share/chezmoi/dot_claude"
+source_dir="$(chezmoi source-path)"
+DST="$source_dir/dot_claude"
+settings_base="$source_dir/.chezmoitemplates/claude-settings.json"
+if [ ! -f "$settings_base" ] || [ ! -f "$SRC/settings.json" ]; then
+  echo "ERROR: Claude の設定または共通設定が見つかりません: $settings_base" >&2
+  exit 1
+fi
+settings_tmp="$(mktemp "${settings_base}.XXXXXX")"
+trap 'rm -f "$settings_tmp"' EXIT
+cp "$settings_base" "$settings_tmp"
+python3 "$(dirname "$0")/sync-claude-settings.py" "$SRC/settings.json" "$settings_tmp"
 
 declare -a PAIRS=(
   "CLAUDE.md:CLAUDE.md"
-  "settings.json:settings.json"
   "rules/codex-delegation.md:rules/codex-delegation.md"
   "rules/documentation.md:rules/documentation.md"
+  "rules/defacto-standard.md:rules/defacto-standard.md"
   "rules/performance.md:rules/performance.md"
+  "rules/presentation.md:rules/presentation.md"
   "rules/security.md:rules/security.md"
   "scripts/sync-plans.sh:scripts/sync-plans.sh"
   "hooks/codex-fallback-detect.mjs:hooks/executable_codex-fallback-detect.mjs"
@@ -36,11 +47,16 @@ for pair in "${PAIRS[@]}"; do
   fi
 done
 
+if ! cmp -s "$settings_base" "$settings_tmp"; then
+  echo "UPDATE: settings.json（共通項目のみ）"
+  cp "$settings_tmp" "$settings_base"
+  changed=$((changed + 1))
+fi
+
 echo ""
 if [ "$changed" -eq 0 ]; then
   echo "差分なし。chezmoi source は最新です。"
 else
   echo "$changed 件を更新しました。以下でレビューしてコミットしてください:"
-  echo "  git -C ~/.local/share/chezmoi diff -- dot_claude"
-  echo "  git -C ~/.local/share/chezmoi add dot_claude && git -C ~/.local/share/chezmoi commit"
+  echo "  git -C ~/.local/share/chezmoi diff -- dot_claude .chezmoitemplates/claude-settings.json"
 fi

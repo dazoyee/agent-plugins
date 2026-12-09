@@ -14,16 +14,19 @@ description: "~/.claude のコア設定または ~/.codex の共通設定を che
 | ~/.claude 側 | chezmoi側 (dot_claude/) |
 |---|---|
 | `CLAUDE.md` | `CLAUDE.md` |
-| `settings.json` | `settings.json` |
+| `settings.json` の共通項目 | `.chezmoitemplates/claude-settings.json` |
 | `rules/codex-delegation.md` | `rules/codex-delegation.md` |
 | `rules/documentation.md` | `rules/documentation.md` |
+| `rules/defacto-standard.md` | `rules/defacto-standard.md` |
 | `rules/performance.md` | `rules/performance.md` |
+| `rules/presentation.md` | `rules/presentation.md` |
 | `rules/security.md` | `rules/security.md` |
 | `scripts/sync-plans.sh` | `scripts/sync-plans.sh` |
 | `hooks/codex-fallback-detect.mjs` | `hooks/executable_codex-fallback-detect.mjs` |
 | `hooks/japanese-guard.mjs` | `hooks/executable_japanese-guard.mjs` |
 
 スキル・アーカイブ・セッションデータ等は対象外（chezmoi側では管理しない）。
+Claude の設定同期はモデル・表示・言語・選択された環境変数・登録済みプラグインの有効状態に限定する。フックなどその他の設定は chezmoi source を直接編集する。端末固有の環境変数と Prism の OS 別設定は同期しない。
 
 ## Codex の共通設定
 
@@ -31,16 +34,17 @@ description: "~/.claude のコア設定または ~/.codex の共通設定を che
 `model`、`model_reasoning_effort`、`approvals_reviewer`、`sandbox`、
 `ask_for_approval`、`service_tier` だけを chezmoi の `.chezmoidata/codex.toml` に同期する。
 `dot_codex/modify_private_config.toml` は適用先の設定にこれらの項目をマージする。
+`~/.codex/AGENTS.md` が存在する場合は `dot_codex/AGENTS.md` に同期する。
 認証情報、MCP、プロジェクト、プラグイン、端末固有の設定やセッションデータは同期しない。
 適用時は TOML が再出力されるため、コメントと書式は保持されない。
 
-Codex の同期を依頼されたときは上記を実行し、`git -C "$(chezmoi source-path)" diff -- .chezmoidata/codex.toml dot_codex` と未追跡ファイルを確認する。Claude 側の同期は別途依頼された場合のみ行う。
+Codex の同期を依頼されたときは上記を実行し、`git -C "$(chezmoi source-path)" diff -- .chezmoidata/codex.toml dot_codex` と未追跡ファイルを確認する。Claude 側の同期は別途依頼された場合のみ行う。Codex の同期だけなら、以下の Claude 用手順は実行しない。
 
 ## 手順
 
 1. `bash "${CLAUDE_SKILL_DIR}/scripts/sync.sh"` を実行し、差分があるファイルを `dot_claude/` へコピーする
-2. 更新があった場合、`git -C ~/.local/share/chezmoi diff -- dot_claude` で差分を表示する
-3. 差分をConventional Commits形式で要約し、`git -C ~/.local/share/chezmoi add dot_claude && git -C ~/.local/share/chezmoi commit` でコミットする（push はしない）
+2. 更新があった場合、`git -C ~/.local/share/chezmoi diff -- dot_claude .chezmoitemplates/claude-settings.json` で差分を表示する
+3. 差分をConventional Commits形式で要約し、対象ファイルを選んでコミットする（push はしない）
 4. 差分がなければ「同期済み」とだけ報告して終了する
 
 ## 注意
