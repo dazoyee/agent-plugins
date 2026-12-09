@@ -1,0 +1,5 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $config := dict -}}
+{{- if .chezmoi.stdin -}}{{- $config = fromToml .chezmoi.stdin -}}{{- end -}}
+{{- range $key, $value := .codex_shared -}}{{- $_ := set $config $key $value -}}{{- end -}}
+{{ toToml $config }}

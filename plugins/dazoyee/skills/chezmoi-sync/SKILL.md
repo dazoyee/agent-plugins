@@ -1,6 +1,6 @@
 ---
 name: chezmoi-sync
-description: "~/.claude のコア設定（CLAUDE.md・settings.json・rules・scripts・hooks）を chezmoi source へ手動同期する。トリガー:「chezmoiを同期して」「chezmoiに反映して」「dot_claudeを最新化して」、~/.claude 変更後の反映依頼。"
+description: "~/.claude のコア設定または ~/.codex の共通設定を chezmoi source へ手動同期する。トリガー:「chezmoiを同期して」「Codexの設定をchezmoiに反映して」「dot_claudeを最新化して」。"
 ---
 
 # chezmoi-sync
@@ -24,6 +24,17 @@ description: "~/.claude のコア設定（CLAUDE.md・settings.json・rules・sc
 | `hooks/japanese-guard.mjs` | `hooks/executable_japanese-guard.mjs` |
 
 スキル・アーカイブ・セッションデータ等は対象外（chezmoi側では管理しない）。
+
+## Codex の共通設定
+
+`bash "${CLAUDE_SKILL_DIR}/scripts/sync-codex.sh"` で `~/.codex/config.toml` の
+`model`、`model_reasoning_effort`、`approvals_reviewer`、`sandbox`、
+`ask_for_approval`、`service_tier` だけを chezmoi の `.chezmoidata/codex.toml` に同期する。
+`dot_codex/modify_private_config.toml` は適用先の設定にこれらの項目をマージする。
+認証情報、MCP、プロジェクト、プラグイン、端末固有の設定やセッションデータは同期しない。
+適用時は TOML が再出力されるため、コメントと書式は保持されない。
+
+Codex の同期を依頼されたときは上記を実行し、`git -C "$(chezmoi source-path)" diff -- .chezmoidata/codex.toml dot_codex` と未追跡ファイルを確認する。Claude 側の同期は別途依頼された場合のみ行う。
 
 ## 手順
 
