@@ -16,7 +16,6 @@
 | one-slide | ○ | ○ |
 | mini-skill-creator | ○ | ○ |
 | app-launch | ○ | ○ |
-| task-orchestrator | ○ | ○（変換役） |
 | browser-drive | ○ | ○ |
 | playwright-cli | ○ | ○ |
 | chezmoi-sync | ○ | ○（変換役） |
@@ -27,6 +26,7 @@
 | uat-report | ○ | ○ |
 | devil-advocate | ○ | × |
 | skill-stats | ○ | × |
+| assemble | ○ | × |
 
 「○（変換役）」のスキルは、Claude Code 専用のツールを Codex のツールに読み替えて動く。
 
@@ -36,6 +36,8 @@ ask-question の変換役は `request_user_input` を使う。Codex の通常モ
 issue-resolve・deploy-verify・uat-report は、接続先やビルドコマンドなどのプロジェクト固有の値を、対象プロジェクトの `AGENTS.md`・`CONTRIBUTING.md` と、そこから参照される文書から読む。
 
 devil-advocate は決定が確定すると自動で起動し、Codex CLI でレビューする。`codex` が PATH にあり、`codex login` でログイン済みであることが前提。Codex が使えないときは Claude がレビューし、結果の最終行に理由を示す。
+
+assemble はメインセッションのコンテキストを膨らませないためのスキルで、多くのファイルや長い出力を読む検討・作業の依頼で自動で起動する。メインの Claude はリーダーとして要約だけを受け取り、読み込みや実装はサブエージェントに任せる。メンバーは依頼ごとにリーダーが編成し、調査・設計・実装・レビューのプリセット（`plugins/dazoyee/agents/assemble-*.md`）や既存のエージェントから選ぶ。
 
 ## mod（Claude Code 専用）
 
