@@ -17,6 +17,12 @@ JSON を読めない・最上位がオブジェクトでないなど致命的な
 | `base` | 文字列 | | 比較元のコミット ID |
 | `environment` | オブジェクト | ○ | `url`・`users`（文字列配列）・`browser`。該当しない値は省略できる |
 | `executedAt` | 文字列 | ○ | 実施日時。ISO 8601 形式で時差を付ける |
+| `finishedAt` | 文字列 | | 終了日時。ISO 8601 形式で時差を付ける。実施日時との差を所要時間として表示する |
+| `acceptanceCriteria` | 配列 | | 受け入れ条件。各要素は必須の `id`・`text` と任意の `source`（いずれも文字列）を持つ。ID の重複は警告する |
+| `scope` | オブジェクト | | `in`（試験範囲）・`out`（対象外）の文字列配列 |
+| `deviations` | 文字列の配列 | | 計画からの逸脱・阻害要因 |
+| `risks` | 配列 | | 残存リスク。各要素は必須の `risk`、任意の `impact`（`高`／`中`／`小`）・`basis`・`action`（いずれも文字列）を持つ |
+| `assessment` | 文字列 | | 所見 |
 | `executor` | 文字列 | | 実施者 |
 | `summary` | 文字列 | | 結論の補足 |
 | `cases` | 配列 | ○ | 試験項目 |
@@ -36,6 +42,8 @@ JSON を読めない・最上位がオブジェクトでないなど致命的な
 | `expected` | 文字列 | ○ | 期待する結果 |
 | `actual` | 文字列 | ○ | 観測した結果。確認対象外なら空でもよい |
 | `result` | 文字列 | ○ | `OK`／`NG`／`確認対象外` |
+| `criteria` | 文字列の配列 | | 確認した受け入れ条件の ID。未定義の ID は警告する |
+| `severity` | 文字列 | NG で必須 | `致命的`／`重大`／`軽微`。NG 以外では無視する |
 | `reason` | 文字列 | NG・確認対象外で必須 | NG の差、または確認できない理由 |
 | `evidence` | 配列 | | エビデンス |
 
@@ -62,6 +70,15 @@ JSON を読めない・最上位がオブジェクトでないなど致命的な
   "base": "def5678",
   "environment": { "url": "http://localhost:<port>", "users": ["試験利用者"], "browser": "使用したブラウザ" },
   "executedAt": "2026-11-10T14:05:00+09:00",
+  "finishedAt": "2026-11-10T15:05:00+09:00",
+  "acceptanceCriteria": [
+    { "id": "AC1", "text": "主要な操作ができる", "source": "課題" },
+    { "id": "AC2", "text": "入力エラーが表示される" }
+  ],
+  "scope": { "in": ["主要な操作"], "out": ["外部サービス"] },
+  "deviations": ["外部サービスへの接続は確認していない"],
+  "risks": [{ "risk": "入力エラーが表示されない", "impact": "中", "basis": "D01 が NG", "action": "入力検証を修正する" }],
+  "assessment": "入力検証の修正が必要。",
   "executor": "実施者",
   "summary": "受け入れ条件 1 件・差分 1 件・デグレ 1 件を確認した。",
   "cases": [
@@ -75,6 +92,7 @@ JSON を読めない・最上位がオブジェクトでないなど致命的な
       "expected": "仕様に記載された結果になる",
       "actual": "期待どおりの結果を確認した",
       "result": "OK",
+      "criteria": ["AC1"],
       "evidence": [
         { "type": "screenshot", "path": "shots/A01-1.png", "caption": "操作後" },
         { "type": "console", "errors": 0, "serverErrors": 0 }
@@ -88,6 +106,8 @@ JSON を読めない・最上位がオブジェクトでないなど致命的な
       "expected": "仕様に記載された入力エラーになる",
       "actual": "予期しないサーバーエラーになった",
       "result": "NG",
+      "criteria": ["AC2"],
+      "severity": "重大",
       "reason": "期待した入力エラーと実際の応答が異なる",
       "evidence": [
         { "type": "api", "request": "POST /api/example 境界超過値", "status": 500, "body": "{\"error\":\"internal\"}" }

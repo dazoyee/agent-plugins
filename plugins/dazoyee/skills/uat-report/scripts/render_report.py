@@ -8,14 +8,17 @@ import base64
 import html
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
 VALID_RESULTS = {"OK", "NG", "確認対象外"}
+SEVERITIES = ("致命的", "重大", "軽微")
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 CSS = """\
-:root { color-scheme: light dark; --bg: #fff; --fg: #17212b; --panel: #f4f6f8; --line: #ccd3da; --link: #075db5; }
-@media (prefers-color-scheme: dark) { :root { --bg: #15191e; --fg: #e7edf3; --panel: #222a32; --line: #46515c; --link: #8fc5ff; } }
+:root { color-scheme: light; --bg: #fff; --fg: #17212b; --panel: #f4f6f8; --line: #ccd3da; --link: #075db5; --danger: #b42318; --ng-bg: #fff0f0; --ng-fg: #7a1010; --warn-bg: #fff3cd; --warn-fg: #5b3700; --warn-line: #d97706; }
+:root[data-theme=dark] { color-scheme: dark; --bg: #15191e; --fg: #e7edf3; --panel: #222a32; --line: #46515c; --link: #8fc5ff; --danger: #ff8a80; --ng-bg: #3a1f1f; --ng-fg: #ffb4ab; --warn-bg: #392f20; --warn-fg: #f3dfb6; --warn-line: #a87935; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; --bg: #15191e; --fg: #e7edf3; --panel: #222a32; --line: #46515c; --link: #8fc5ff; --danger: #ff8a80; --ng-bg: #3a1f1f; --ng-fg: #ffb4ab; --warn-bg: #392f20; --warn-fg: #f3dfb6; --warn-line: #a87935; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; overflow-wrap: anywhere; }
 main { max-width: 1100px; margin: auto; padding: 1.5rem; }
@@ -27,14 +30,20 @@ dt { font-weight: 700; }
 dd { margin: 0; overflow-wrap: anywhere; }
 .summary { white-space: pre-wrap; }
 .outcome { font-size: 2.2rem; font-weight: 800; padding: .65rem 1rem; border: 1px solid var(--line); border-left: .55rem solid #188344; border-radius: .4rem; }
-.outcome.ng { border-left-color: #c62828; background: #fff0f0; color: #7a1010; }
-@media (prefers-color-scheme: dark) { .outcome.ng { background: #3a1f1f; color: #ffb4ab; } }
+.outcome.ng { border-left-color: #c62828; background: var(--ng-bg); color: var(--ng-fg); }
 .outcome.na { border-left-color: #68727d; }
 .case.ok { border-left: .45rem solid #188344; }
 .case.ng, .toc-ng { border-left: .45rem solid #c62828; }
 .case.na { border-left: .45rem solid #68727d; }
-.reason { color: #b42318; font-weight: 700; }
-@media (prefers-color-scheme: dark) { .reason { color: #ff8a80; } }
+.reason { color: var(--danger); font-weight: 700; }
+.header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.theme button { min-height: 44px; min-width: 44px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); cursor: pointer; }
+.theme button[aria-pressed=true] { outline: 2px solid var(--link); outline-offset: -3px; font-weight: 700; }
+.dashboard, .scope-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; margin: 1rem 0; }
+.tile, .scope-box { background: var(--panel); border: 1px solid var(--line); border-radius: .5rem; padding: .8rem; }
+.tile strong { display: block; font-size: 1.3rem; }
+.bar { display: flex; height: 1.2rem; background: var(--panel); overflow: hidden; }
+.bar .ok { background: #188344; } .bar .ng { background: #c62828; } .bar .na { background: #68727d; }
 .counts { display: flex; gap: 1rem; flex-wrap: wrap; }
 .action-list { padding-left: 1.4rem; }
 .action-list li { margin: .5rem 0; }
@@ -52,16 +61,14 @@ th[scope="row"], .badge { overflow-wrap: normal; white-space: nowrap; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; max-height: 24rem; margin: .4rem 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 .evidence { background: var(--bg); }
 .evidence .evidence { margin-left: 1rem; border-style: dashed; }
-.evidence.alert { border-color: #c62828; border-width: 2px; }
-@media (prefers-color-scheme: dark) { .evidence.alert { border-color: #ff8a80; } }
+.evidence.alert { border-color: var(--danger); border-width: 2px; }
 img { max-width: 100%; height: auto; }
 figure { margin: 1rem 0; }
 figcaption { font-size: .9rem; color: var(--fg); }
-.warning { border: 2px solid #d97706; background: #fff3cd; color: #5b3700; padding: .8rem; border-radius: .4rem; }
-@media (prefers-color-scheme: dark) { .warning { border-color: #a87935; background: #392f20; color: #f3dfb6; } }
-@media (max-width: 600px) { main { padding: .75rem; } dl { grid-template-columns: 1fr; gap: .1rem; } dd { margin-bottom: .45rem; } .outcome { font-size: 1.55rem; } th, td { padding: .3rem; } }
+.warning { border: 2px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-fg); padding: .8rem; border-radius: .4rem; }
+@media (max-width: 599px) { main { padding: .75rem; } dl, .dashboard, .scope-grid { grid-template-columns: 1fr; gap: .1rem; } dd { margin-bottom: .45rem; } .outcome { font-size: 1.55rem; } th, td { padding: .3rem; } }
 @media print {
-  :root { color-scheme: light; --bg: #fff; --fg: #000; --panel: #fff; --line: #000; --link: #000; }
+  :root, :root[data-theme] { color-scheme: light; --bg: #fff; --fg: #000; --panel: #fff; --line: #000; --link: #000; --danger: #000; --ng-bg: #fff; --ng-fg: #000; --warn-bg: #fff; --warn-fg: #000; --warn-line: #000; }
   body { background: var(--bg); color: var(--fg); }
   .case, .evidence, .meta { border: 1px solid #000; }
   .badge, .outcome { border: 1px solid #000; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -70,7 +77,7 @@ figcaption { font-size: .9rem; color: var(--fg); }
   img { max-height: 18rem; width: auto; }
   pre { max-height: none; overflow: visible; }
   .outcome { background: #fff; color: #000; }
-  .toplink { display: none; }
+  .toplink, .theme { display: none; }
   .outcome, .outcome.ng, .outcome.na, .outcome.ok { background: #fff; color: #000; }
   .reason { color: #000; }
   .evidence.alert { border-color: #000; }
@@ -108,6 +115,20 @@ def nonempty(item: object) -> bool:
 
 def result_class(result: str) -> str:
     return {"OK": "ok", "NG": "ng", "確認対象外": "na"}.get(result, "")
+
+def duration(data: dict, warnings: list[str]) -> str:
+    if "finishedAt" not in data:
+        return ""
+    try:
+        start = datetime.fromisoformat(data.get("executedAt"))
+        end = datetime.fromisoformat(data["finishedAt"])
+        if start.utcoffset() is None or end.utcoffset() is None or end < start:
+            raise ValueError
+        seconds = (end - start).total_seconds()
+        return f"{seconds / 3600:.1f} 時間" if seconds >= 3600 else f"{seconds / 60:.1f} 分"
+    except (ValueError, TypeError, OverflowError):
+        warning(warnings, "実施日時または終了日時を解釈できないか、終了日時が開始前です")
+        return ""
 
 def screenshot(evidence: dict, data_dir: Path, warnings: list[str], case_id: str) -> str:
     """安全な相対 PNG/JPEG を読み込み、data URL にする。"""
@@ -199,6 +220,32 @@ def validate(data: object, warnings: list[str]) -> tuple[dict, list]:
         warning(warnings, "notes は配列ではありません")
     if not cases:
         warning(warnings, "試験項目がありません")
+    criteria = data.get("acceptanceCriteria", [])
+    if not isinstance(criteria, list):
+        warning(warnings, "acceptanceCriteria は配列ではありません")
+        criteria = []
+    criterion_ids = set()
+    for item in criteria:
+        if not isinstance(item, dict):
+            warning(warnings, "acceptanceCriteria の要素がオブジェクトではありません")
+            continue
+        for key in ("id", "text"):
+            if not isinstance(item.get(key), str) or not nonempty(item.get(key)):
+                warning(warnings, f"受け入れ条件の {key} がありませんか文字列ではありません")
+        cid = str(value(item, "id"))
+        if cid in criterion_ids:
+            warning(warnings, f"受け入れ条件 ID が重複しています: {cid}")
+        criterion_ids.add(cid)
+    for key in ("deviations", "risks"):
+        if key in data and not isinstance(data[key], list):
+            warning(warnings, f"{key} は配列ではありません")
+    if "scope" in data and not isinstance(data["scope"], dict):
+        warning(warnings, "scope はオブジェクトではありません")
+    for risk in data.get("risks", []) if isinstance(data.get("risks", []), list) else []:
+        if not isinstance(risk, dict) or not isinstance(risk.get("risk"), str) or not nonempty(risk.get("risk")):
+            warning(warnings, "リスクの risk がありませんか文字列ではありません")
+        if isinstance(risk, dict) and "impact" in risk and risk["impact"] not in ("高", "中", "小"):
+            warning(warnings, "リスクの impact が不正です")
     seen = set()
     for index, case in enumerate(cases, 1):
         if not isinstance(case, dict):
@@ -226,6 +273,15 @@ def validate(data: object, warnings: list[str]) -> tuple[dict, list]:
             warning(warnings, f"{cid}: result が不正です")
         if str(value(case, "result")) in {"NG", "確認対象外"} and not nonempty(value(case, "reason")):
             warning(warnings, f"{cid}: NG／確認対象外の reason が空です")
+        if str(value(case, "result")) == "NG" and value(case, "severity") not in SEVERITIES:
+            warning(warnings, f"{cid}: NG の severity がないか不正です")
+        refs = value(case, "criteria", [])
+        if not isinstance(refs, list):
+            warning(warnings, f"{cid}: criteria は配列ではありません")
+        else:
+            for ref in refs:
+                if not isinstance(ref, str) or ref not in criterion_ids:
+                    warning(warnings, f"{cid}: 未定義の受け入れ条件 ID です: {ref}")
     return data, cases
 
 def render(data: dict, cases: list, data_dir: Path, warnings: list[str]) -> str:
@@ -240,10 +296,12 @@ def render(data: dict, cases: list, data_dir: Path, warnings: list[str]) -> str:
     issue_text = " ".join(str(x) for x in (value(issue, "number"), value(issue, "title")) if x != "")
     issue_html = f'<a href="{esc(issue_url)}">{esc(issue_text)}</a>' if safe_url else esc(issue_text or issue_url)
     env = value(data, "environment", {})
+    elapsed = duration(data, warnings)
+    dates = str(value(data, "executedAt")) + (" 〜 " + str(value(data, "finishedAt")) if "finishedAt" in data else "")
     meta = [("課題", issue_html), ("ブランチ", esc(value(data, "branch"))), ("コミット", esc(value(data, "commit"))),
             ("比較元", esc(value(data, "base"))), ("接続先", esc(value(env, "url"))),
             ("利用者", esc(", ".join(map(str, value(env, "users", []))) if isinstance(value(env, "users", []), list) else value(env, "users"))),
-            ("ブラウザ", esc(value(env, "browser"))), ("実施日時", esc(value(data, "executedAt"))), ("実施者", esc(value(data, "executor")))]
+            ("ブラウザ", esc(value(env, "browser"))), ("実施日時", esc(dates)), ("実施者", esc(value(data, "executor")))]
     toc_rows, detail_blocks, actions = [], [], []
     for index, case in enumerate(cases, 1):
         if not isinstance(case, dict):
@@ -254,16 +312,21 @@ def render(data: dict, cases: list, data_dir: Path, warnings: list[str]) -> str:
         state = result_class(result)
         label = result if result in VALID_RESULTS else "未判定"
         badge = "badge " + (state or "na")
+        severity = str(value(case, "severity")) if result == "NG" and value(case, "severity") in SEVERITIES else ("未指定" if result == "NG" else "")
+        severity_html = f'<span class="reason">重大度: {esc(severity)}</span>' if severity else ""
+        refs = value(case, "criteria", [])
+        refs_text = "、".join(map(str, refs)) if isinstance(refs, list) and refs else "—"
         toc_rows.append(
             f'<tr class="{"toc-ng" if result == "NG" else ""}"><th scope="row"><a href="#{anchor}">{esc(cid)}</a></th>'
             f'<td>{esc(value(case, "category"))}</td><td>{esc(value(case, "title"))}</td>'
-            f'<td><span class="{badge}">{esc(label)}</span></td></tr>'
+            f'<td><span class="{badge}">{esc(label)}</span></td><td>{esc(refs_text)}</td><td>{severity_html or "—"}</td></tr>'
         )
         if result in {"NG", "確認対象外"} or result not in VALID_RESULTS:
             reason_text = value(case, "reason") if nonempty(value(case, "reason")) else ("" if result in VALID_RESULTS else "判定の値が不正")
             reason_html = f"<p>{esc(reason_text)}</p>" if reason_text else ""
-            actions.append(f'<li><span class="{badge}">{esc(label)}</span> <a href="#{anchor}">{esc(cid)} — {esc(value(case, "title"))}</a>'
-                           f'{reason_html}</li>')
+            priority = (SEVERITIES.index(severity) if severity in SEVERITIES else 3) if result == "NG" else (4 if result == "確認対象外" else 5)
+            actions.append((priority, f'<li><span class="{badge}">{esc(label)}</span> {severity_html} <a href="#{anchor}">{esc(cid)} — {esc(value(case, "title"))}</a>'
+                           f'{reason_html}</li>'))
         fields = [("分類", value(case, "category")), ("出典", value(case, "source")),
                   ("操作した利用者", value(case, "user")), ("前提", value(case, "preconditions")),
                   ("期待", value(case, "expected")), ("実際", value(case, "actual"))]
@@ -278,24 +341,63 @@ def render(data: dict, cases: list, data_dir: Path, warnings: list[str]) -> str:
         has_evidence = isinstance(evidence, list) and bool(evidence)
         detail_blocks.append(
             f'<article class="case {state}" id="{anchor}"><h3>{esc(cid)} — {esc(value(case, "title"))} '
-            f'<span class="{badge}">{esc(label)}</span></h3>'
+            f'<span class="{badge}">{esc(label)}</span> {severity_html}</h3>'
             f'<a class="toplink" href="#toc">一覧へ戻る</a><dl>{details}</dl>'
             f'{f"<h4>手順</h4>{render_list(steps, True)}" if isinstance(steps, list) and steps else (f"<h4>手順</h4><p>{esc(steps)}</p>" if nonempty(steps) and not isinstance(steps, list) else "")}'
             f'{f"<h4>エビデンス</h4>{rendered_evidence}" if has_evidence else ""}</article>'
         )
+    criteria = data.get("acceptanceCriteria", [])
+    criteria = criteria if isinstance(criteria, list) else []
+    trace_rows, unconfirmed = [], 0
+    for criterion in criteria:
+        if not isinstance(criterion, dict):
+            continue
+        cid = value(criterion, "id")
+        linked = [(i, case) for i, case in enumerate(cases, 1) if isinstance(case, dict) and isinstance(value(case, "criteria", []), list) and cid in value(case, "criteria", [])]
+        if not linked:
+            status = "未確認"
+            unconfirmed += 1
+        elif any(value(case, "result") == "NG" for _, case in linked):
+            status = "NG"
+        elif all(value(case, "result") == "OK" for _, case in linked):
+            status = "OK"
+        else:
+            status = "一部未確認"
+        links = "、".join(f'<a href="#case-{i}"><span class="badge {result_class(str(value(case, "result"))) or "na"}">{esc(value(case, "id"))} ({esc(str(value(case, "result")) if str(value(case, "result")) in VALID_RESULTS else "未判定")})</span></a>' for i, case in linked) or "—"
+        source = f'<br>出典: {esc(value(criterion, "source"))}' if nonempty(value(criterion, "source")) else ""
+        trace_rows.append(f'<tr><th scope="row">{esc(cid)}</th><td>{esc(value(criterion, "text"))}{source}</td><td>{links}</td><td class="{"reason" if status == "未確認" else ""}">{esc(status)}</td></tr>')
+    trace = f'<section><h2>受け入れ条件の追跡</h2><div class="table-wrap"><table><thead><tr><th>条件 ID</th><th>内容</th><th>試験項目</th><th>状態</th></tr></thead><tbody>{"".join(trace_rows)}</tbody></table></div></section>' if "acceptanceCriteria" in data else ""
+    scope = value(data, "scope", {})
+    boxes = "".join(f'<div class="scope-box"><h3>{label}</h3>{render_list(items)}</div>' for label, items in (("範囲", value(scope, "in")), ("対象外", value(scope, "out")), ("計画からの逸脱・阻害要因", value(data, "deviations"))))
+    scope_html = f'<section><h2>試験範囲と逸脱</h2><div class="scope-grid">{boxes}</div></section>' if "scope" in data or "deviations" in data else ""
+    risks = value(data, "risks", [])
+    risk_rows = "".join('<tr>' + ''.join(f'<td>{esc(value(risk, key))}</td>' for key in ("risk", "impact", "basis", "action")) + '</tr>' for risk in risks if isinstance(risk, dict)) if isinstance(risks, list) else ""
+    risk_table = f'<div class="table-wrap"><table><thead><tr><th>リスク</th><th>影響</th><th>根拠</th><th>対応案</th></tr></thead><tbody>{risk_rows}</tbody></table></div>' if "risks" in data else ""
+    assessment = f'<p class="summary">{esc(value(data, "assessment"))}</p>' if "assessment" in data else ""
+    risks_html = f'<section><h2>残存リスクと所見</h2>{risk_table}{assessment}<p>リリースの判断はこの報告をもとに人が行う。</p></section>' if "risks" in data or "assessment" in data else ""
     warning_html = "" if not warnings else '<section class="warning" id="input-warnings"><h2>入力の警告</h2><ul>' + "".join(f"<li>{esc(w)}</li>" for w in warnings) + "</ul></section>"
     raw_notes = value(data, "notes", [])
     notes = f"<p>{esc(raw_notes)}</p>" if isinstance(raw_notes, str) and raw_notes.strip() else render_list(raw_notes)
     metadata = "".join(f"<dt>{label}</dt><dd>{content}</dd>" for label, content in meta if nonempty(content))
     unknown = sum(1 for case in cases if not (isinstance(case, dict) and str(value(case, "result")) in VALID_RESULTS))
     outcome, outcome_state = ("不合格", "ng") if counts["NG"] else (("判定不能", "na") if unknown or not counts["OK"] else ((f"合格（確認対象外 {counts['確認対象外']} 件あり）", "ok") if counts["確認対象外"] else ("合格", "ok")))
+    if outcome_state == "ok" and unconfirmed:
+        outcome += f"（未確認の条件 {unconfirmed} 件あり）"
     count_html = "".join(f'<span class="badge {cls}">{label}: {counts[result]}</span>' for result, label, cls in (("OK", "OK", "ok"), ("NG", "NG", "ng"), ("確認対象外", "確認対象外", "na")))
+    total = len(cases)
+    judged = counts["OK"] + counts["NG"]
+    rate = lambda numerator, denominator: f"{100 * numerator / denominator:.1f}%" if denominator else "—"
+    bar = "".join(f'<div class="{cls}" style="width:{100 * counts[result] / total if total else 0:.4f}%"></div>' for result, cls in (("OK", "ok"), ("NG", "ng"), ("確認対象外", "na")))
+    severity_counts = "、".join(f'{level}: {sum(1 for case in cases if isinstance(case, dict) and value(case, "result") == "NG" and (value(case, "severity") == level if level != "未指定" else value(case, "severity") not in SEVERITIES))}' for level in (*SEVERITIES, "未指定"))
+    elapsed_tile = f'<div class="tile">所要時間<strong>{esc(elapsed)}</strong></div>' if elapsed else ""
+    tiles = f'<div class="dashboard"><div class="tile">合格率<strong>{rate(counts["OK"], judged)}</strong></div><div class="tile">実施率<strong>{rate(judged, total)}</strong></div><div class="tile">NG 件数<strong>{counts["NG"]}</strong>{severity_counts}</div>{elapsed_tile}</div>'
+    theme_script = """<script>(() => { const buttons = document.querySelectorAll('[data-theme-choice]'); function setTheme(theme) { if (!['auto','light','dark'].includes(theme)) theme = 'auto'; document.documentElement.dataset.theme = theme; buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme))); try { localStorage.setItem('uat-report-theme', theme); } catch (_) {} } let theme = 'auto'; try { theme = localStorage.getItem('uat-report-theme') || 'auto'; } catch (_) {} setTheme(theme); buttons.forEach(button => button.addEventListener('click', () => setTheme(button.dataset.themeChoice))); })();</script>"""
     return f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(value(data,"title"))}</title><style>{CSS}</style></head><body><main>
-<header><h1>{esc(value(data,"title"))}</h1></header>
-<section><h2>結論</h2><div class="outcome {outcome_state}" role="status">{outcome}</div>{'<p class="warning-link"><a href="#input-warnings">入力に警告あり（下記）</a></p>' if warnings else ''}<div class="counts">{count_html}</div><p class="summary">{esc(value(data,"summary"))}</p></section>
-{f'<section><h2>要対応</h2><ul class="action-list">{"".join(actions)}</ul></section>' if actions else ''}<section><h2>試験情報</h2><dl class="meta">{metadata}</dl></section>{warning_html}
-<section id="toc"><h2>試験項目</h2><div class="table-wrap"><table><caption class="visually-hidden">試験項目の一覧</caption><thead><tr><th scope="col">ID</th><th scope="col">分類</th><th scope="col">内容</th><th scope="col">判定</th></tr></thead><tbody>{''.join(toc_rows)}</tbody></table></div></section>
-<section><h2>項目ごとの詳細</h2>{''.join(detail_blocks)}</section><section><h2>注意</h2>{notes}</section></main></body></html>'''
+<header class="header"><h1>{esc(value(data,"title"))}</h1><div class="theme" role="group" aria-label="表示テーマ"><button type="button" data-theme-choice="auto" aria-pressed="true">自動</button><button type="button" data-theme-choice="light" aria-pressed="false">ライト</button><button type="button" data-theme-choice="dark" aria-pressed="false">ダーク</button></div></header>
+<section><h2>結論</h2><div class="outcome {outcome_state}" role="status">{esc(outcome)}</div>{'<p class="warning-link"><a href="#input-warnings">入力に警告あり（下記）</a></p>' if warnings else ''}<div class="bar" aria-hidden="true">{bar}</div><div class="counts">{count_html}</div>{tiles}<p class="summary">{esc(value(data,"summary"))}</p></section>
+{f'<section><h2>要対応</h2><ul class="action-list">{"".join(item for _, item in sorted(actions, key=lambda action: action[0]))}</ul></section>' if actions else ''}{trace}{scope_html}{risks_html}<section><h2>試験情報</h2><dl class="meta">{metadata}</dl></section>{warning_html}
+<section id="toc"><h2>試験項目一覧</h2><div class="table-wrap"><table><caption class="visually-hidden">試験項目の一覧</caption><thead><tr><th scope="col">ID</th><th scope="col">分類</th><th scope="col">内容</th><th scope="col">判定</th><th scope="col">条件</th><th scope="col">重大度</th></tr></thead><tbody>{''.join(toc_rows)}</tbody></table></div></section>
+<section><h2>項目ごとの詳細</h2>{''.join(detail_blocks)}</section><section><h2>注意</h2>{notes}</section></main>{theme_script}</body></html>'''
 
 def main() -> int:
     """引数を読み、報告書を生成する。"""
