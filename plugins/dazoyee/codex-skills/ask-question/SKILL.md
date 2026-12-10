@@ -15,9 +15,19 @@ description: "計画・設計・要件について質問を重ねて認識合わ
 |---|---|
 | `AskUserQuestion` | `request_user_input` を使う |
 | `ScheduleWakeup` による再開 | 使わない（代わりの仕組みがない）。チェックリストのファイルは残し、ユーザーが `$ask-question` を呼び直したら続きから再開する |
-| scratchpad ディレクトリ | OS の一時ディレクトリ（`$TMPDIR`、Windows では `%TEMP%`）に `ask-question-checklist-<一意な ID>.md` を作り、そのパスを会話で示す |
+| scratchpad ディレクトリ | OS の一時ディレクトリに一意なチェックリストを作り、その実際のパスを会話で示す。作成方法は下記に従う |
 | Grep / Read / Glob ツール | シェルの `rg` や `cat` などで調べる |
 | `/dazoyee:ask-question` | `$ask-question` |
+
+## チェックリストの作成
+
+新規チェックリストは、Python 3 の `tempfile.mkstemp` で一意なファイルを原子的に作り、返されたパスを使う。たとえば次のコマンドを使う。`mktemp` は OS によってテンプレートの扱いが異なるため、`XXXXXXXX.md` を含む固定パスを使わない。
+
+```sh
+python3 -c 'import os, tempfile; fd, path = tempfile.mkstemp(prefix="ask-question-checklist-", suffix=".md"); os.close(fd); print(path)'
+```
+
+同じ対話の再開時は会話に示したパスを使い、他の対話のファイルを読み書き・削除しない。
 
 ## request_user_input の制約
 
