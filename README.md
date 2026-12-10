@@ -24,9 +24,9 @@
 | issue-resolve | ○ | ○ |
 | deploy-verify | ○ | ○ |
 | uat-report | ○ | ○ |
-| devil-advocate | ○ | × |
-| skill-stats | ○ | × |
-| assemble | ○ | × |
+| devil-advocate | ○ | ○（変換役） |
+| skill-stats | ○ | ○（変換役） |
+| assemble | ○ | ○（変換役） |
 
 「○（変換役）」のスキルは、Claude Code 専用のツールを Codex のツールに読み替えて動く。
 
@@ -35,9 +35,11 @@ ask-question の変換役は `request_user_input` を使う。Codex の通常モ
 
 issue-resolve・deploy-verify・uat-report は、接続先やビルドコマンドなどのプロジェクト固有の値を、対象プロジェクトの `AGENTS.md`・`CONTRIBUTING.md` と、そこから参照される文書から読む。
 
-devil-advocate は決定が確定すると自動で起動し、Codex CLI でレビューする。`codex` が PATH にあり、`codex login` でログイン済みであることが前提。Codex が使えないときは Claude がレビューし、結果の最終行に理由を示す。
+Claude Code の devil-advocate は決定が確定すると自動で起動し、Codex CLI でレビューする。`codex` が PATH にあり、`codex login` でログイン済みであることが前提。Codex が使えないときは Claude がレビューし、結果の最終行に理由を示す。Codex の変換役はサブエージェントでレビューする。自動起動は実行環境に依存するため、確実に使うには明示的に呼び出す。
 
-assemble はメインセッションのコンテキストを膨らませないためのスキルで、多くのファイルや長い出力を読む検討・作業の依頼で自動で起動する。メインの Claude はリーダーとして要約だけを受け取り、読み込みや実装はサブエージェントに任せる。メンバーは依頼ごとにリーダーが編成し、調査・設計・実装・レビューのプリセット（`plugins/dazoyee/agents/assemble-*.md`）や既存のエージェントから選ぶ。
+assemble はメインセッションのコンテキストを膨らませないためのスキルで、多くのファイルや長い出力を読む検討・作業の依頼で自動で起動する。メインのエージェントはリーダーとして要約だけを受け取り、読み込みや実装はサブエージェントに任せる。Claude Code では調査・設計・実装・レビューのプリセット（`plugins/dazoyee/agents/assemble-*.md`）や既存のエージェントから選び、Codex では実行環境のサブエージェントに役割を割り当てる。
+
+skill-stats は Claude Code と Codex でそれぞれの保存済みセッションを集計する。Codex では記録されたスキル呼び出しが対象で、未保存のセッションや記録されない自動選択は含まれない。
 
 ## mod（Claude Code 専用）
 
