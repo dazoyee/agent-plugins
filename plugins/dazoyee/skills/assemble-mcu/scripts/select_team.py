@@ -25,6 +25,7 @@ def load_teams() -> list[dict[str, Any]]:
     for team in teams:
         team_id = team.get("id")
         team_character = team.get("team_character")
+        team_call_name = team.get("team_call_name")
         members = team.get("members")
         if not isinstance(team_id, str) or not team_id:
             raise ValueError("each team needs a non-empty id")
@@ -33,15 +34,24 @@ def load_teams() -> list[dict[str, Any]]:
         ids.add(team_id)
         if not isinstance(team_character, str) or not team_character:
             raise ValueError(f"team {team_id} needs a team_character")
+        if not isinstance(team_call_name, str) or not team_call_name:
+            raise ValueError(f"team {team_id} needs a team_call_name")
         if team_character in team_characters:
             raise ValueError(f"duplicate team character: {team_character}")
         team_characters.add(team_character)
         if not isinstance(members, list):
             raise ValueError(f"team {team_id} needs a members array")
+        call_names = {team_call_name}
         for member in members:
             name = member.get("name")
+            call_name = member.get("call_name")
             if not isinstance(name, str) or not name:
                 raise ValueError(f"team {team_id} has a member without a name")
+            if not isinstance(call_name, str) or not call_name:
+                raise ValueError(f"team {team_id} has a member without a call_name")
+            if call_name in call_names:
+                raise ValueError(f"team {team_id} has a duplicate call_name: {call_name}")
+            call_names.add(call_name)
             if name in member_owners:
                 raise ValueError(
                     f"character {name} appears in both {member_owners[name]} and {team_id}"
@@ -66,8 +76,7 @@ def main() -> int:
 
     result = {
         "team_id": team["id"],
-        "team_name": team["team_name"],
-        "team_character": team["team_character"],
+        "team_call_name": team["team_call_name"],
         "home_series": team["home_series"],
     }
     print(json.dumps(result, ensure_ascii=False))
