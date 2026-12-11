@@ -1,0 +1,271 @@
+{
+  "scope": "MCU theatrical films from Iron Man (2008) through Avengers: Endgame (2019)",
+  "teams": [
+    {
+      "id": "iron-man",
+      "team_name": "アイアンマン",
+      "team_character": "トニー・スターク／アイアンマン",
+      "home_series": "Iron Man 1–3",
+      "members": [
+        {"name": "ジェームズ・ローズ／ウォーマシン", "specialties": ["engineering", "implementation", "testing", "operations"]},
+        {"name": "ペッパー・ポッツ／レスキュー", "specialties": ["leadership", "planning", "operations", "review"]},
+        {"name": "ハッピー・ホーガン", "specialties": ["operations", "reporting", "communication"]},
+        {"name": "ホー・インセン", "specialties": ["research", "engineering", "implementation"]},
+        {"name": "オバディア・ステイン", "specialties": ["planning", "leadership", "review"]},
+        {"name": "ラザ", "specialties": ["intelligence", "operations", "field"]},
+        {"name": "クリスティン・エヴァーハート", "specialties": ["research", "reporting", "communication"]},
+        {"name": "J.A.R.V.I.S.", "specialties": ["analysis", "integration", "research"]},
+        {"name": "イワン・ヴァンコ／ウィップラッシュ", "specialties": ["engineering", "implementation", "testing"]},
+        {"name": "ジャスティン・ハマー", "specialties": ["engineering", "planning", "operations"]},
+        {"name": "ハワード・スターク", "specialties": ["engineering", "research", "planning"]},
+        {"name": "マヤ・ハンセン", "specialties": ["research", "analysis", "engineering"]},
+        {"name": "オールデッチ・キリアン", "specialties": ["research", "planning", "engineering"]},
+        {"name": "トレヴァー・スラッタリー", "specialties": ["reporting", "communication", "improvisation"]},
+        {"name": "ハーレー・キーナー", "specialties": ["engineering", "implementation", "testing"]},
+        {"name": "エリック・サヴィン", "specialties": ["field", "testing", "operations"]},
+        {"name": "エレン・ブラント", "specialties": ["field", "testing", "security"]},
+        {"name": "F.R.I.D.A.Y.", "specialties": ["analysis", "research", "integration"]},
+        {"name": "モーガン・スターク", "specialties": ["communication", "support"]},
+        {"name": "エドウィン・ジャーヴィス", "specialties": ["operations", "reporting", "support"]}
+      ]
+    },
+    {
+      "id": "hulk",
+      "team_name": "ハルク",
+      "team_character": "ブルース・バナー／ハルク",
+      "home_series": "The Incredible Hulk",
+      "members": [
+        {"name": "ベティ・ロス", "specialties": ["research", "analysis", "communication"]},
+        {"name": "サディアス・ロス", "specialties": ["leadership", "planning", "review"]},
+        {"name": "エミル・ブロンスキー／アボミネーション", "specialties": ["field", "testing", "security"]},
+        {"name": "サミュエル・スターンズ／リーダー", "specialties": ["research", "analysis", "engineering"]},
+        {"name": "レナード・サムソン", "specialties": ["research", "communication", "review"]},
+        {"name": "ジム・ウィルソン", "specialties": ["field", "operations", "support"]}
+      ]
+    },
+    {
+      "id": "captain-america",
+      "team_name": "キャプテン・アメリカ",
+      "team_character": "スティーブ・ロジャース／キャプテン・アメリカ",
+      "home_series": "Captain America trilogy",
+      "members": [
+        {"name": "ペギー・カーター", "specialties": ["leadership", "planning", "intelligence"]},
+        {"name": "バッキー・バーンズ／ウィンター・ソルジャー", "specialties": ["security", "field", "testing"]},
+        {"name": "サム・ウィルソン／ファルコン", "specialties": ["field", "testing", "review"]},
+        {"name": "シャロン・カーター", "specialties": ["intelligence", "research", "security"]},
+        {"name": "ヘルムート・ジモ", "specialties": ["planning", "analysis", "review"]},
+        {"name": "ブロック・ラムロウ／クロスボーンズ", "specialties": ["security", "field", "testing"]},
+        {"name": "アレクサンダー・ピアース", "specialties": ["leadership", "planning", "intelligence"]},
+        {"name": "ジャスパー・シットウェル", "specialties": ["intelligence", "research", "analysis"]},
+        {"name": "ジャック・ロリンズ", "specialties": ["field", "security", "operations"]},
+        {"name": "ジョルジュ・バトロック", "specialties": ["field", "testing", "review"]},
+        {"name": "ヨハン・シュミット／レッドスカル", "specialties": ["leadership", "planning", "field"]},
+        {"name": "アーニム・ゾラ", "specialties": ["research", "analysis", "engineering"]},
+        {"name": "アブラハム・アースキン", "specialties": ["research", "analysis", "review"]},
+        {"name": "チェスター・フィリップス", "specialties": ["leadership", "planning", "review"]},
+        {"name": "ダム・ダム・デューガン", "specialties": ["field", "testing", "operations"]},
+        {"name": "ゲイブ・ジョーンズ", "specialties": ["field", "intelligence", "operations"]},
+        {"name": "ジム・モリタ", "specialties": ["field", "testing", "security"]},
+        {"name": "ジャック・デルニエ", "specialties": ["field", "operations", "testing"]},
+        {"name": "ジェームズ・モンゴメリー・ファルスワース", "specialties": ["field", "intelligence", "review"]}
+      ]
+    },
+    {
+      "id": "thor",
+      "team_name": "ソー",
+      "team_character": "ソー",
+      "home_series": "Thor trilogy",
+      "members": [
+        {"name": "ジェーン・フォスター", "specialties": ["research", "analysis", "leadership"]},
+        {"name": "ロキ", "specialties": ["planning", "improvisation", "review"]},
+        {"name": "エリック・セルヴィグ", "specialties": ["research", "analysis", "design"]},
+        {"name": "ダーシー・ルイス", "specialties": ["research", "reporting", "communication"]},
+        {"name": "オーディン", "specialties": ["leadership", "planning", "review"]},
+        {"name": "フリッガ", "specialties": ["leadership", "communication", "review"]},
+        {"name": "ヘイムダル", "specialties": ["monitoring", "review", "security"]},
+        {"name": "シフ", "specialties": ["field", "testing", "security"]},
+        {"name": "ファンドラル", "specialties": ["field", "communication", "testing"]},
+        {"name": "ホーガン", "specialties": ["field", "review", "security"]},
+        {"name": "ヴォルスタッグ", "specialties": ["field", "testing", "operations"]},
+        {"name": "ヴァルキリー", "specialties": ["leadership", "planning", "field"]},
+        {"name": "ヘラ", "specialties": ["planning", "leadership", "field"]},
+        {"name": "グランドマスター", "specialties": ["leadership", "planning", "operations"]},
+        {"name": "スカージ", "specialties": ["security", "field", "review"]},
+        {"name": "コーグ", "specialties": ["reporting", "communication", "field"]},
+        {"name": "ミーク", "specialties": ["field", "testing", "support"]},
+        {"name": "トパーズ", "specialties": ["security", "operations", "field"]},
+        {"name": "スルト", "specialties": ["field", "testing", "operations"]},
+        {"name": "フェンリス", "specialties": ["security", "field", "testing"]},
+        {"name": "エイトリ", "specialties": ["engineering", "implementation", "integration"]}
+      ]
+    },
+    {
+      "id": "guardians",
+      "team_name": "スター・ロード",
+      "team_character": "ピーター・クイル／スター・ロード",
+      "home_series": "Guardians of the Galaxy Vol. 1–2",
+      "members": [
+        {"name": "ガモーラ", "specialties": ["planning", "review", "field"]},
+        {"name": "ドラックス", "specialties": ["testing", "field", "security"]},
+        {"name": "ロケット", "specialties": ["engineering", "implementation", "integration"]},
+        {"name": "グルート", "specialties": ["field", "testing", "support"]},
+        {"name": "ネビュラ", "specialties": ["intelligence", "research", "review"]},
+        {"name": "ヨンドゥ", "specialties": ["leadership", "planning", "operations"]},
+        {"name": "クラグリン", "specialties": ["operations", "field", "reporting"]},
+        {"name": "ロナン", "specialties": ["leadership", "planning", "field"]},
+        {"name": "コラス", "specialties": ["field", "security", "testing"]},
+        {"name": "イラニ・レル／ノバ・プライム", "specialties": ["leadership", "planning", "review"]},
+        {"name": "ローマン・デイ", "specialties": ["research", "reporting", "operations"]},
+        {"name": "コスモ", "specialties": ["testing", "security", "monitoring"]},
+        {"name": "ハワード・ザ・ダック", "specialties": ["reporting", "communication", "review"]},
+        {"name": "マンティス", "specialties": ["communication", "support", "review"]},
+        {"name": "エゴ", "specialties": ["research", "planning", "leadership"]},
+        {"name": "アイーシャ", "specialties": ["leadership", "planning", "review"]},
+        {"name": "テイザーフェイス", "specialties": ["field", "testing", "security"]},
+        {"name": "スタカー・オゴルド", "specialties": ["leadership", "planning", "operations"]},
+        {"name": "マルティネックス", "specialties": ["analysis", "testing", "field"]},
+        {"name": "チャーリー27", "specialties": ["field", "testing", "operations"]},
+        {"name": "メインフレーム", "specialties": ["analysis", "integration", "reporting"]},
+        {"name": "クルーガー", "specialties": ["research", "planning", "field"]},
+        {"name": "タニリーア・ティヴァン／コレクター", "specialties": ["research", "analysis", "curation"]}
+      ]
+    },
+    {
+      "id": "ant-man",
+      "team_name": "アントマン",
+      "team_character": "スコット・ラング／アントマン",
+      "home_series": "Ant-Man and the Wasp",
+      "members": [
+        {"name": "ハンク・ピム", "specialties": ["research", "engineering", "integration"]},
+        {"name": "ホープ・ヴァン・ダイン／ワスプ", "specialties": ["implementation", "testing", "planning"]},
+        {"name": "ジャネット・ヴァン・ダイン", "specialties": ["research", "leadership", "field"]},
+        {"name": "キャシー・ラング", "specialties": ["communication", "support", "field"]},
+        {"name": "ルイス", "specialties": ["reporting", "communication", "improvisation"]},
+        {"name": "デイヴ", "specialties": ["field", "operations", "testing"]},
+        {"name": "カート", "specialties": ["research", "operations", "communication"]},
+        {"name": "ダレン・クロス／イエロージャケット", "specialties": ["engineering", "planning", "review"]},
+        {"name": "ジム・パクストン", "specialties": ["security", "review", "field"]},
+        {"name": "ミッチェル・カーソン", "specialties": ["intelligence", "security", "planning"]},
+        {"name": "エイヴァ・スター／ゴースト", "specialties": ["testing", "field", "analysis"]},
+        {"name": "ビル・フォスター", "specialties": ["research", "analysis", "engineering"]},
+        {"name": "ソニー・バーチ", "specialties": ["planning", "operations", "negotiation"]},
+        {"name": "ジミー・ウー", "specialties": ["investigation", "review", "communication"]},
+        {"name": "ウズマン", "specialties": ["field", "security", "operations"]}
+      ]
+    },
+    {
+      "id": "doctor-strange",
+      "team_name": "ドクター・ストレンジ",
+      "team_character": "スティーヴン・ストレンジ／ドクター・ストレンジ",
+      "home_series": "Doctor Strange",
+      "members": [
+        {"name": "クリスティーン・パーマー", "specialties": ["research", "review", "support"]},
+        {"name": "ウォン", "specialties": ["review", "integration", "security"]},
+        {"name": "エンシェント・ワン", "specialties": ["planning", "research", "leadership"]},
+        {"name": "カール・モルド", "specialties": ["review", "planning", "security"]},
+        {"name": "カエシリウス", "specialties": ["implementation", "planning", "field"]},
+        {"name": "ジョナサン・パングボーン", "specialties": ["support", "communication", "operations"]},
+        {"name": "ニコデマス・ウェスト", "specialties": ["research", "review", "operations"]},
+        {"name": "ハミール", "specialties": ["research", "field", "support"]},
+        {"name": "ルシアン・アスター", "specialties": ["field", "security", "testing"]}
+      ]
+    },
+    {
+      "id": "spider-man",
+      "team_name": "スパイダーマン",
+      "team_character": "ピーター・パーカー／スパイダーマン",
+      "home_series": "Spider-Man: Homecoming (within scope)",
+      "members": [
+        {"name": "メイ・パーカー", "specialties": ["communication", "support", "leadership"]},
+        {"name": "ネッド・リーズ", "specialties": ["research", "reporting", "communication"]},
+        {"name": "ミシェル・ジョーンズ／MJ", "specialties": ["research", "review", "analysis"]},
+        {"name": "エイドリアン・トゥームス／ヴァルチャー", "specialties": ["engineering", "planning", "implementation"]},
+        {"name": "アーロン・デイヴィス", "specialties": ["intelligence", "operations", "communication"]},
+        {"name": "マック・ガーガン", "specialties": ["field", "testing", "security"]},
+        {"name": "フィニアス・メイソン", "specialties": ["engineering", "implementation", "integration"]},
+        {"name": "ジャクソン・ブライス", "specialties": ["field", "testing", "security"]},
+        {"name": "ハーマン・シュルツ", "specialties": ["engineering", "testing", "field"]},
+        {"name": "リズ・トゥームス", "specialties": ["communication", "planning", "support"]},
+        {"name": "フラッシュ・トンプソン", "specialties": ["review", "testing", "communication"]},
+        {"name": "ベティ・ブラント", "specialties": ["reporting", "research", "communication"]}
+      ]
+    },
+    {
+      "id": "black-panther",
+      "team_name": "ブラックパンサー",
+      "team_character": "ティ・チャラ／ブラックパンサー",
+      "home_series": "Black Panther",
+      "members": [
+        {"name": "シュリ", "specialties": ["research", "engineering", "implementation"]},
+        {"name": "ナキア", "specialties": ["intelligence", "research", "field"]},
+        {"name": "オコエ", "specialties": ["leadership", "testing", "review", "security"]},
+        {"name": "エムバク", "specialties": ["leadership", "field", "testing"]},
+        {"name": "エリック・キルモンガー", "specialties": ["planning", "field", "review"]},
+        {"name": "ウカビ", "specialties": ["field", "operations", "security"]},
+        {"name": "ラモンダ", "specialties": ["leadership", "planning", "communication"]},
+        {"name": "ズリ", "specialties": ["review", "security", "planning"]},
+        {"name": "アヨ", "specialties": ["security", "testing", "review"]},
+        {"name": "エヴェレット・ロス", "specialties": ["investigation", "intelligence", "communication"]}
+      ]
+    },
+    {
+      "id": "captain-marvel",
+      "team_name": "キャプテン・マーベル",
+      "team_character": "キャロル・ダンヴァース／キャプテン・マーベル",
+      "home_series": "Captain Marvel",
+      "members": [
+        {"name": "タロス", "specialties": ["intelligence", "leadership", "improvisation"]},
+        {"name": "ソーレン", "specialties": ["communication", "support", "intelligence"]},
+        {"name": "マリア・ランボー", "specialties": ["leadership", "operations", "review"]},
+        {"name": "モニカ・ランボー", "specialties": ["analysis", "review", "testing"]},
+        {"name": "マー・ベル／ウェンディ・ローソン", "specialties": ["research", "engineering", "planning"]},
+        {"name": "ヨン・ロッグ", "specialties": ["planning", "field", "review"]},
+        {"name": "ミン・エルヴァ", "specialties": ["testing", "field", "review"]},
+        {"name": "アット・ラス", "specialties": ["field", "security", "testing"]},
+        {"name": "ブロン・チャー", "specialties": ["field", "testing", "operations"]},
+        {"name": "スプリーム・インテリジェンス", "specialties": ["analysis", "planning", "research"]},
+        {"name": "グース", "specialties": ["testing", "security", "wildcard"]}
+      ]
+    },
+    {
+      "id": "shield",
+      "team_name": "ニック・フューリー",
+      "team_character": "ニック・フューリー",
+      "home_series": "S.H.I.E.L.D. and Avengers crossovers",
+      "members": [
+        {"name": "フィル・コールソン", "specialties": ["investigation", "reporting", "operations"]},
+        {"name": "マリア・ヒル", "specialties": ["leadership", "planning", "operations"]},
+        {"name": "ナターシャ・ロマノフ／ブラック・ウィドウ", "specialties": ["intelligence", "research", "review", "security"]},
+        {"name": "クリント・バートン／ホークアイ", "specialties": ["review", "testing", "field"]}
+      ]
+    },
+    {
+      "id": "avengers",
+      "team_name": "スカーレット・ウィッチ",
+      "team_character": "ワンダ・マキシモフ／スカーレット・ウィッチ",
+      "home_series": "Avengers-only characters and Age of Ultron",
+      "members": [
+        {"name": "ピエトロ・マキシモフ", "specialties": ["field", "testing", "operations"]},
+        {"name": "ヴィジョン", "specialties": ["analysis", "review", "integration"]},
+        {"name": "ウルトロン", "specialties": ["analysis", "planning", "engineering"]},
+        {"name": "ヘレン・チョ", "specialties": ["research", "engineering", "implementation"]},
+        {"name": "バロン・ストラッカー", "specialties": ["planning", "research", "security"]},
+        {"name": "ドクター・リスト", "specialties": ["research", "analysis", "operations"]},
+        {"name": "アキヒコ", "specialties": ["operations", "security", "field"]}
+      ]
+    },
+    {
+      "id": "thanos",
+      "team_name": "サノス",
+      "team_character": "サノス",
+      "home_series": "Avengers / Infinity Saga antagonists",
+      "members": [
+        {"name": "ジ・アザー", "specialties": ["planning", "communication", "operations"]},
+        {"name": "エボニー・マウ", "specialties": ["planning", "research", "review"]},
+        {"name": "カル・オブシディアン", "specialties": ["field", "testing", "security"]},
+        {"name": "プロキシマ・ミッドナイト", "specialties": ["field", "planning", "testing"]},
+        {"name": "コーヴァス・グレイヴ", "specialties": ["field", "security", "review"]}
+      ]
+    }
+  ]
+}

@@ -27,6 +27,7 @@
 | devil-advocate | ○ | ○（変換役） |
 | skill-stats | ○ | ○（変換役） |
 | assemble | ○ | ○（変換役） |
+| assemble-mcu | ○ | ○（変換役） |
 
 「○（変換役）」のスキルは、Claude Code 専用のツールを Codex のツールに読み替えて動く。
 
@@ -38,6 +39,8 @@ issue-resolve・deploy-verify・uat-report は、接続先やビルドコマン�
 Claude Code の devil-advocate は決定が確定すると自動で起動し、Codex CLI でレビューする。`codex` が PATH にあり、`codex login` でログイン済みであることが前提。Codex が使えないときは Claude がレビューし、結果の最終行に理由を示す。Codex の変換役はサブエージェントでレビューする。自動起動は実行環境に依存するため、確実に使うには明示的に呼び出す。
 
 assemble はメインセッションのコンテキストを膨らませないためのスキルで、多くのファイルや長い出力を読む検討・作業の依頼で自動で起動する。メインのエージェントはリーダーとして要約だけを受け取り、読み込みや実装はサブエージェントに任せる。Claude Code では調査・Web 調査・設計・実装・テスト・レビュー・統合・チームリーダー・報告役のプリセット（`plugins/dazoyee/agents/assemble-*.md`）や既存のエージェントから選ぶ。独立した複数の作業単位がそれぞれ複数の役割を要する依頼では、作業単位ごとにチームとリーダーを置き、子ブランチから親ブランチへの PR で統合し、報告役が artifact（作れなければ Markdown）で報告する。Codex では実行環境のサブエージェントに役割を割り当てる。
+
+assemble-mcu はこの assemble 本体に完全依存する命名ラッパーで、依頼ごとにMCUチームを一つランダムに選び、メンバーの役割に近いキャラクター名を付ける。人物プールと設計判断は [`docs/assemble-mcu.md`](docs/assemble-mcu.md) にまとめる。
 
 skill-stats は Claude Code と Codex でそれぞれの保存済みセッションを集計する。Codex では記録されたスキル呼び出しが対象で、未保存のセッションや記録されない自動選択は含まれない。
 
