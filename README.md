@@ -24,6 +24,7 @@
 | issue-resolve | ○ | ○ |
 | deploy-verify | ○ | ○ |
 | uat-report | ○ | ○ |
+| good-night | ○ | ○ |
 | devil-advocate | ○ | ○（変換役） |
 | skill-stats | ○ | ○（変換役） |
 | assemble | ○ | ○（変換役） |
