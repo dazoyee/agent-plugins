@@ -15,17 +15,22 @@ description: "~/.claude のコア設定または ~/.codex の共通設定を che
 |---|---|
 | `CLAUDE.md` | `CLAUDE.md` |
 | `settings.json` の共通項目 | `.chezmoitemplates/claude-settings.json` |
+| `settings.json` の仕事用プラグインの有効状態（`.work` が true の端末だけ） | `.chezmoitemplates/claude-settings-work.json` |
 | `rules/codex-delegation.md` | `rules/codex-delegation.md` |
+| `rules/direct-implementation.md` | `rules/direct-implementation.md` |
+| `rules/delegation.md` | `rules/delegation.md` |
 | `rules/documentation.md` | `rules/documentation.md` |
 | `rules/defacto-standard.md` | `rules/defacto-standard.md` |
 | `rules/performance.md` | `rules/performance.md` |
 | `rules/presentation.md` | `rules/presentation.md` |
+| `rules/repository.md` | `rules/repository.md` |
 | `rules/security.md` | `rules/security.md` |
 | `scripts/sync-plans.sh` | `scripts/sync-plans.sh` |
 | `hooks/codex-fallback-detect.mjs` | `hooks/executable_codex-fallback-detect.mjs` |
 | `hooks/japanese-guard.mjs` | `hooks/executable_japanese-guard.mjs` |
 
 スキル・アーカイブ・セッションデータ等は対象外（chezmoi側では管理しない）。
+`.chezmoiignore` でその端末の配布対象から外したファイル（`chezmoi ignored` に載るもの）は同期しない。端末固有の内容で共有側を上書きしないためである。
 Claude の設定同期はモデル・表示・言語・選択された環境変数・登録済みプラグインの有効状態に限定する。フックなどその他の設定は chezmoi source を直接編集する。端末固有の環境変数と Prism の OS 別設定は同期しない。
 
 ## Codex の共通設定
@@ -43,7 +48,7 @@ Codex の同期を依頼されたときは上記を実行し、`git -C "$(chezmo
 ## 手順
 
 1. `bash "${CLAUDE_SKILL_DIR}/scripts/sync.sh"` を実行し、差分があるファイルを `dot_claude/` へコピーする
-2. 更新があった場合、`git -C ~/.local/share/chezmoi diff -- dot_claude .chezmoitemplates/claude-settings.json` で差分を表示する
+2. 更新があった場合、`git -C ~/.local/share/chezmoi diff -- dot_claude .chezmoitemplates` で差分を表示する
 3. 差分をConventional Commits形式で要約し、対象ファイルを選んでコミットする（push はしない）
 4. 差分がなければ「同期済み」とだけ報告して終了する
 
