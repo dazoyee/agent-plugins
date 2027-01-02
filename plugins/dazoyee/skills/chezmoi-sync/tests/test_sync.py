@@ -62,6 +62,28 @@ class SyncTest(unittest.TestCase):
         self.run_sync()
         self.assertEqual(rule.read_text(encoding="utf-8"), "new\n")
 
+    def sync_template_rule(self, live_text):
+        rule = self.source / "dot_claude/rules/defacto-standard.md"
+        template = rule.with_name(rule.name + ".tmpl")
+        text = '{{ if true }}rendered{{ end }}\n'
+        self.write(template, text)
+        self.write(self.live / "settings.json", json.dumps(SHARED))
+        self.write(self.live / "rules/defacto-standard.md", live_text)
+        output = self.run_sync()
+        self.assertFalse(rule.exists())
+        self.assertEqual(template.read_text(encoding="utf-8"), text)
+        return output
+
+    def test_reports_changed_template_without_copying(self):
+        output = self.sync_template_rule("changed\n")
+        self.assertIn("MANUAL (template): rules/defacto-standard.md", output)
+        self.assertNotIn("差分なし", output)
+
+    def test_unchanged_template_is_in_sync(self):
+        output = self.sync_template_rule("rendered\n")
+        self.assertNotIn("MANUAL", output)
+        self.assertIn("差分なし", output)
+
     def sync_work_plugins(self, is_work):
         self.write(self.home / ".config/chezmoi/chezmoi.yaml", f"data:\n  work: {str(is_work).lower()}\n")
         work = self.source / ".chezmoitemplates/claude-settings-work.json"
