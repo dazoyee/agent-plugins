@@ -31,6 +31,7 @@ description: "~/.claude のコア設定または ~/.codex の共通設定を che
 
 スキル・アーカイブ・セッションデータ等は対象外（chezmoi側では管理しない）。
 `.chezmoiignore` でその端末の配布対象から外したファイル（`chezmoi ignored` に載るもの）は同期しない。端末固有の内容で共有側を上書きしないためである。
+chezmoi 側が `.tmpl` のファイル（例: `rules/defacto-standard.md.tmpl`）も自動では同期しない。展開後の内容で条件分岐を失わないためである。差分があれば `MANUAL (template)` と表示する。
 Claude の設定同期はモデル・表示・言語・選択された環境変数・登録済みプラグインの有効状態に限定する。フックなどその他の設定は chezmoi source を直接編集する。端末固有の環境変数と Prism の OS 別設定は同期しない。
 
 ## Codex の共通設定
@@ -50,7 +51,8 @@ Codex の同期を依頼されたときは上記を実行し、`git -C "$(chezmo
 1. `bash "${CLAUDE_SKILL_DIR}/scripts/sync.sh"` を実行し、差分があるファイルを `dot_claude/` へコピーする
 2. 更新があった場合、`git -C ~/.local/share/chezmoi diff -- dot_claude .chezmoitemplates` で差分を表示する
 3. 差分をConventional Commits形式で要約し、対象ファイルを選んでコミットする（push はしない）
-4. 差分がなければ「同期済み」とだけ報告して終了する
+4. `MANUAL (template)` と表示されたファイルは、`chezmoi diff <~/.claude 側のパス>` で差分を確認し、条件分岐を残したまま `.tmpl` を直接編集する
+5. 差分がなければ「同期済み」とだけ報告して終了する
 
 ## 注意
 

@@ -52,6 +52,7 @@ declare -a PAIRS=(
 )
 
 changed=0
+manual=0
 for pair in "${PAIRS[@]}"; do
   src_rel="${pair%%:*}"
   dst_rel="${pair#*:}"
@@ -63,6 +64,14 @@ for pair in "${PAIRS[@]}"; do
   fi
   if [ ! -f "$src" ]; then
     echo "SKIP (source missing): $src_rel"
+    continue
+  fi
+  # テンプレートは展開後の内容で上書きできず、同名の通常ファイルを並べると chezmoi がエラーになる。
+  if [ -f "$dst.tmpl" ]; then
+    if ! chezmoi cat "$src" | diff -q "$src" - > /dev/null 2>&1; then
+      echo "MANUAL (template): $src_rel の差分は $dst_rel.tmpl を直接編集して反映してください"
+      manual=$((manual + 1))
+    fi
     continue
   fi
   if ! diff -q "$src" "$dst" > /dev/null 2>&1; then
@@ -86,9 +95,12 @@ if [ -n "$work_tmp" ] && ! cmp -s "$work_base" "$work_tmp"; then
 fi
 
 echo ""
-if [ "$changed" -eq 0 ]; then
+if [ "$manual" -gt 0 ]; then
+  echo "$manual 件はテンプレートのため同期していません。"
+fi
+if [ "$changed" -eq 0 ] && [ "$manual" -eq 0 ]; then
   echo "差分なし。chezmoi source は最新です。"
-else
+elif [ "$changed" -gt 0 ]; then
   echo "$changed 件を更新しました。以下でレビューしてコミットしてください:"
   echo "  git -C ~/.local/share/chezmoi diff -- dot_claude .chezmoitemplates"
 fi
