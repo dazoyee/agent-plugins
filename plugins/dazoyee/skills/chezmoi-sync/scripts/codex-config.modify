@@ -6,7 +6,7 @@
 {{- $newline := "\n" -}}
 {{- if contains "\r\n" $output -}}{{- $newline = "\r\n" -}}{{- end -}}
 {{- range $key, $value := .codex_shared -}}
-  {{- if not (has $key (list "model" "model_reasoning_effort" "approvals_reviewer" "sandbox" "ask_for_approval" "service_tier")) -}}
+  {{- if not (has $key (list "model" "model_reasoning_effort" "approvals_reviewer" "sandbox_mode" "approval_policy" "service_tier")) -}}
     {{- fail (printf "Unsupported shared Codex setting: %s" $key) -}}
   {{- end -}}
   {{- if not (kindIs "string" $value) -}}{{- fail (printf "Codex setting must be a string: %s" $key) -}}{{- end -}}

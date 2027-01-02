@@ -47,7 +47,9 @@ declare -a PAIRS=(
   "rules/repository.md:rules/repository.md"
   "rules/security.md:rules/security.md"
   "scripts/sync-plans.sh:scripts/sync-plans.sh"
+  "scripts/codex-broker-cleanup.ps1:scripts/codex-broker-cleanup.ps1"
   "hooks/codex-fallback-detect.mjs:hooks/executable_codex-fallback-detect.mjs"
+  "hooks/git-fetch-status.mjs:hooks/executable_git-fetch-status.mjs"
   "hooks/japanese-guard.mjs:hooks/executable_japanese-guard.mjs"
 )
 

@@ -12,7 +12,7 @@ trap 'rm -f "$data_tmp"' EXIT
 
 # 入力を解析し、許可リスト以外を出力しない。
 export CODEX_SYNC_CONFIG="$config_file"
-chezmoi execute-template '{{ $c := fromToml (output "cat" (env "CODEX_SYNC_CONFIG")) }}{{ $shared := dict }}{{ range $k := list "model" "model_reasoning_effort" "approvals_reviewer" "sandbox" "ask_for_approval" "service_tier" }}{{ if hasKey $c $k }}{{ $_ := set $shared $k (index $c $k) }}{{ end }}{{ end }}{{ toToml (dict "codex_shared" $shared) }}' > "$data_tmp"
+chezmoi execute-template '{{ $c := fromToml (output "cat" (env "CODEX_SYNC_CONFIG")) }}{{ $shared := dict }}{{ range $k := list "model" "model_reasoning_effort" "approvals_reviewer" "sandbox_mode" "approval_policy" "service_tier" }}{{ if hasKey $c $k }}{{ $_ := set $shared $k (index $c $k) }}{{ end }}{{ end }}{{ toToml (dict "codex_shared" $shared) }}' > "$data_tmp"
 test -s "$data_tmp"
 chmod 644 "$data_tmp"
 mv "$data_tmp" "$source_dir/.chezmoidata/codex.toml"

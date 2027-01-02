@@ -26,7 +26,9 @@ description: "~/.claude のコア設定または ~/.codex の共通設定を che
 | `rules/repository.md` | `rules/repository.md` |
 | `rules/security.md` | `rules/security.md` |
 | `scripts/sync-plans.sh` | `scripts/sync-plans.sh` |
+| `scripts/codex-broker-cleanup.ps1` | `scripts/codex-broker-cleanup.ps1` |
 | `hooks/codex-fallback-detect.mjs` | `hooks/executable_codex-fallback-detect.mjs` |
+| `hooks/git-fetch-status.mjs` | `hooks/executable_git-fetch-status.mjs` |
 | `hooks/japanese-guard.mjs` | `hooks/executable_japanese-guard.mjs` |
 
 スキル・アーカイブ・セッションデータ等は対象外（chezmoi側では管理しない）。
@@ -37,8 +39,8 @@ Claude の設定同期はモデル・表示・言語・選択された環境変�
 ## Codex の共通設定
 
 `bash "${CLAUDE_SKILL_DIR}/scripts/sync-codex.sh"` で `~/.codex/config.toml` の
-`model`、`model_reasoning_effort`、`approvals_reviewer`、`sandbox`、
-`ask_for_approval`、`service_tier` だけを chezmoi の `.chezmoidata/codex.toml` に同期する。
+`model`、`model_reasoning_effort`、`approvals_reviewer`、`sandbox_mode`、
+`approval_policy`、`service_tier` だけを chezmoi の `.chezmoidata/codex.toml` に同期する。
 `dot_codex/modify_private_config.toml` は適用先の設定にこれらの項目をマージする。
 `~/.codex/AGENTS.md` が存在する場合は `dot_codex/AGENTS.md` に同期する。
 認証情報、MCP、プロジェクト、プラグイン、端末固有の設定やセッションデータは同期しない。

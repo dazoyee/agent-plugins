@@ -108,6 +108,18 @@ class SyncTest(unittest.TestCase):
             copied = self.source / "dot_claude/rules" / name
             self.assertEqual(copied.read_text(encoding="utf-8"), "changed\n", name)
 
+    def test_copies_managed_hooks_and_scripts(self):
+        pairs = {
+            "hooks/git-fetch-status.mjs": "hooks/executable_git-fetch-status.mjs",
+            "scripts/codex-broker-cleanup.ps1": "scripts/codex-broker-cleanup.ps1",
+        }
+        for live in pairs:
+            self.write(self.live / live, "changed\n")
+        self.run_sync()
+        for live, managed in pairs.items():
+            copied = self.source / "dot_claude" / managed
+            self.assertEqual(copied.read_text(encoding="utf-8"), "changed\n", live)
+
 
 if __name__ == "__main__":
     unittest.main()
